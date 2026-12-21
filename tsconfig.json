@@ -1,5 +1,12 @@
 {
-	"extends": "astro/tsconfigs/strict",
-	"include": [".astro/types.d.ts", "**/*"],
-	"exclude": ["dist"]
+	"compilerOptions": {
+		"strict": true,
+		"jsx": "react-jsx",
+		"module": "ESNext",
+		"moduleResolution": "Bundler",
+		"target": "ES2022",
+		"skipLibCheck": true,
+		"types": ["vite/client", "node", "@cloudflare/workers-types"]
+	},
+	"include": ["src", "*.ts"]
 }
