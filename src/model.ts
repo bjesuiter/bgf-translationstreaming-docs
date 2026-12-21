@@ -21,7 +21,7 @@ export interface Plan {
 export const change = z.object({
 	year: z.number().int().min(2000).max(2100),
 	revision: z.number().int().positive(),
-	pin: z.string().regex(/^\d{6}$/),
+	pin: z.string().regex(/^\d{4}$/),
 	action: z.discriminatedUnion('type', [
 		z.object({
 			type: z.literal('cell'),

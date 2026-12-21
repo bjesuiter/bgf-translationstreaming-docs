@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
+import { parseEnv } from 'node:util';
 import { readFileSync } from 'node:fs';
-const code = JSON.parse(readFileSync('.dev.vars', 'utf8').split("'")[1]).test;
+const code = parseEnv(readFileSync('.dev.vars', 'utf8')).EDITOR_PIN;
 const browser = await chromium.launch({ executablePath: process.env.CHROME });
 try {
 	const page = await browser.newPage();
@@ -10,7 +11,7 @@ try {
 	const click = (text) => page.getByText(text, { exact: true }).first().click();
 	const input = page.locator('input[type=password]');
 	const cell = page.locator('td button').first();
-	await input.fill(code === '000000' ? '111111' : '000000');
+	await input.fill(code === '0000' ? '1111' : '0000');
 	await click('Freischalten');
 	await page.getByText('PIN ungültig.').waitFor();
 	await input.fill(code);

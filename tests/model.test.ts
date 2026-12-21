@@ -18,7 +18,7 @@ test('Kopie nach Tagesposition', () => {
 test('Ungültiger Tag wird abgelehnt', () => {
 	expect(
 		change.safeParse({
-			pin: '123456',
+			pin: '1234',
 			year: 2025,
 			revision: 1,
 			action: { type: 'create', start: '2026-02-29', days: 1, copy: false },

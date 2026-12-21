@@ -4,7 +4,7 @@ import { drizzle } from 'drizzle-orm/d1';
 import { sql } from 'drizzle-orm';
 import { newPlan, type Plan, type change } from './model';
 import type { z } from 'zod';
-const bindings = env as unknown as { DB: D1Database; EDITORS?: string };
+const bindings = env as unknown as { DB: D1Database; EDITOR_PIN?: string };
 const db = () => drizzle(bindings.DB);
 export async function read(year?: number) {
 	const years = (
@@ -26,10 +26,9 @@ INSERT INTO pin_attempts VALUES(${ip},unixepoch()+300,1)
 ON CONFLICT(ip) DO UPDATE SET attempts=attempts+1 WHERE attempts<5
 RETURNING attempts`);
 	if (!attempt) return { error: 'Zu viele Versuche. Bitte in fünf Minuten erneut versuchen.' };
-	const editors = Object.entries(JSON.parse(bindings.EDITORS ?? '{}')).filter(([, v]) => v === pin);
-	if (editors.length !== 1 || !editors[0][0]) return { error: 'PIN ungültig.' };
+	if (!bindings.EDITOR_PIN || bindings.EDITOR_PIN !== pin) return { error: 'PIN ungültig.' };
 	await database.run(sql`DELETE FROM pin_attempts WHERE ip=${ip}`);
-	return { editor: editors[0][0] };
+	return { editor: 'Redaktion' };
 }
 export async function write({ year, revision, pin, action }: z.infer<typeof change>) {
 	const { editor, error } = await authorize(pin);

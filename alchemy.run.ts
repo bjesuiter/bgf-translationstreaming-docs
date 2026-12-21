@@ -7,5 +7,5 @@ const app = await alchemy('bgf-streamplan', {
 });
 const name = 'bgf-streamplan-' + app.stage;
 const DB = await D1Database(name + '-db', { name: name + '-db', migrationsDir: 'migrations' });
-await TanStackStart(name, { name, bindings: { DB, EDITORS: alchemy.secret.env.EDITORS } });
+await TanStackStart(name, { name, bindings: { DB, EDITOR_PIN: alchemy.secret.env.EDITOR_PIN } });
 await app.finalize();

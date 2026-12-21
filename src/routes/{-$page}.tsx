@@ -101,20 +101,20 @@ function Schedule() {
 						}}
 					>
 						<label>
-							Sechsstellige PIN{' '}
+							Vierstellige PIN{' '}
 							<input
 								type="password"
 								inputMode="numeric"
 								autoComplete="off"
-								maxLength={6}
-								pattern="[0-9]{6}"
+								maxLength={4}
+								pattern="[0-9]{4}"
 								required
 								disabled={login.isPending}
 								value={pin}
 								onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
 							/>
 						</label>
-						<button disabled={login.isPending || pin.length !== 6}>Freischalten</button>
+						<button disabled={login.isPending || pin.length !== 4}>Freischalten</button>
 						{login.data?.error && <p role="alert">{login.data.error}</p>}
 						{login.error && <p role="alert">Anmeldung fehlgeschlagen. Bitte erneut versuchen.</p>}
 					</form>
