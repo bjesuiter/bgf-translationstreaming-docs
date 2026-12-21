@@ -174,3 +174,8 @@ fieldset {
 	font-size: 0.72rem;
 	font-weight: 600;
 }
+[data-slot='select-item'] .theme-icon {
+	display: inline-block;
+	margin-inline-end: 6px;
+	vertical-align: middle;
+}

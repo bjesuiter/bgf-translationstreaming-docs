@@ -39,12 +39,15 @@ try {
 	await theme.tap();
 	const list = page.getByRole('listbox');
 	await list.waitFor();
+	assert.equal(await theme.locator('svg.lucide-monitor').count(), 1);
+	assert.equal(await list.locator('svg:is(.lucide-monitor, .lucide-sun, .lucide-moon)').count(), 3);
 	const bounds = await list.boundingBox();
 	assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 300);
 	await page.getByRole('option', { name: 'Hell' }).tap();
 	assert.equal(await background(), light);
 	await page.reload({ waitUntil: 'networkidle' });
 	assert.equal(await theme.innerText(), 'Hell');
+	assert.equal(await theme.locator('svg.lucide-sun').count(), 1);
 	assert.equal(await background(), light);
 	await page.emulateMedia({ colorScheme: 'light' });
 	await theme.press('Enter');
@@ -54,6 +57,7 @@ try {
 	await page.locator('[data-highlighted]').filter({ hasText: 'Dunkel' }).waitFor();
 	await page.keyboard.press('Enter');
 	assert.equal(await background(), dark);
+	assert.equal(await theme.locator('svg.lucide-moon').count(), 1);
 	for (const width of [300, 320, 375, 414, 600, 768, 1024, 1440]) await checkWidth(width);
 	await checkWidth(300);
 	await page.getByRole('button', { name: 'Bearbeitung entsperren' }).click();
