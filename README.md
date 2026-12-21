@@ -12,7 +12,11 @@ Im aktuellen Streamplan „Bearbeitung entsperren“ wählen und die PIN eingebe
 
 Die höchste Jahreszahl erscheint unter /. Ältere Jahre bleiben über /2025 oder /streamplan-2025 abrufbar. Beim Kopieren werden auch Hinweise übernommen. Alle Hinweise sind öffentlich. Für jeden Speichervorgang legt D1 eine Version mit Bearbeiter an. Rückgängig stellt die vorherige Version als neue Version her. Bei Konflikten den eigenen Entwurf sichern und neu laden.
 
+Unter „Farbschema“ stehen System, Hell und Dunkel zur Auswahl. Standardmäßig folgt die Seite dem Gerät. Eine abweichende Auswahl bleibt im jeweiligen Browser gespeichert.
+
 ## Tests
+
+Mit `node tests/appearance.mjs` bei laufendem lokalen Server auf Port 5127 den Farbwechsel und das Layout von 300 bis 1440 Pixeln prüfen. Dieser Test ändert keine Plandaten.
 
 `bun test`, `bun run build`, `bun run check`. Für `node tests/editor.mjs` einen isolierten lokalen Testbestand mit dem unveränderten Import, einer vierstelligen Test-PIN in .dev.vars und einem Dev-Server auf Port 5127 verwenden. Der Browser-Test erzeugt zwei lokale Revisionen. Optional CHROME auf die ausführbare Chromium-Datei setzen.
 

@@ -1,3 +1,4 @@
+import { ThemeSelect } from '../ThemeSelect';
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import { queryOptions, useSuspenseQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -93,10 +94,20 @@ function Schedule() {
 	const columns = Object.keys(slots) as Slot[];
 	const activeSlot =
 		today === date ? columns.find((_, i) => time < ['12:00', '17:00', '22:00'][i]) : undefined;
+	function slotHeading(slot: Slot) {
+		const starts = { morning: '09:00', afternoon: '15:00', evening: '19:30' };
+		return (
+			<>
+				{slots[slot]}
+				{slot === activeSlot && <small>{time >= starts[slot] ? 'Jetzt' : 'Als Nächstes'}</small>}
+			</>
+		);
+	}
 	return (
 		<main>
 			<header>
 				<b>BGF / ÜBERSETZUNG</b>
+				<ThemeSelect />
 				{year === years[0] && (
 					<button
 						className="edit-toggle"
@@ -207,7 +218,7 @@ function Schedule() {
 					<p>Du bearbeitest das neueste Jahr. Speichern veröffentlicht die Änderung sofort.</p>
 				</section>
 			)}
-			<nav>
+			<nav className="days" aria-label="Tag auswählen">
 				{plan.dates.map((d) => (
 					<button key={d} aria-pressed={d === date} onClick={() => setDay(d)}>
 						{new Date(d).toLocaleDateString('de-DE', {
@@ -223,15 +234,14 @@ function Schedule() {
 				<table className={year === 2026 ? 'plan-2026' : undefined}>
 					<thead>
 						<tr>
-							<th>Sprache</th>
-							{columns.map((slot, i) => (
-								<th key={slot} className={slot === activeSlot ? 'active-slot' : undefined}>
-									{slots[slot]}
-									{slot === activeSlot && (
-										<small>
-											{time >= ['09:00', '15:00', '19:30'][i] ? 'Jetzt' : 'Als Nächstes'}
-										</small>
-									)}
+							<th scope="col">Sprache</th>
+							{columns.map((slot) => (
+								<th
+									scope="col"
+									key={slot}
+									className={slot === activeSlot ? 'active-slot' : undefined}
+								>
+									{slotHeading(slot)}
 								</th>
 							))}
 						</tr>
@@ -239,7 +249,7 @@ function Schedule() {
 					<tbody>
 						{plan.languages.map((l) => (
 							<tr key={l}>
-								<th>
+								<th scope="row">
 									{editing ? (
 										<button
 											onClick={() =>
@@ -255,8 +265,7 @@ function Schedule() {
 										</button>
 									) : (
 										<>
-											<small>{l.slice(0, 3)}</small>
-											{l.slice(6)}
+											<small>{l.slice(0, 3)}</small> {l.slice(6)}
 										</>
 									)}
 								</th>
@@ -275,6 +284,9 @@ function Schedule() {
 										: '–';
 									return (
 										<td key={slot} className={slot === activeSlot ? 'active-slot' : undefined}>
+											<b className="slot-label" aria-hidden="true">
+												{slotHeading(slot)}
+											</b>
 											{editing ? (
 												<button
 													aria-label={l + ' ' + slots[slot]}
