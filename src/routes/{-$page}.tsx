@@ -91,6 +91,8 @@ function Schedule() {
 				}
 			: legacyLabels;
 	const columns = Object.keys(slots) as Slot[];
+	const activeSlot =
+		today === date ? columns.find((_, i) => time < ['12:00', '17:00', '22:00'][i]) : undefined;
 	return (
 		<main>
 			<header>
@@ -222,22 +224,16 @@ function Schedule() {
 					<thead>
 						<tr>
 							<th>Sprache</th>
-							{columns.map((s, i) => {
-								const active =
-									today === date &&
-									time < ['12:00', '17:00', '22:00'][i] &&
-									time >= ['00:00', '12:00', '17:00'][i];
-								return (
-									<th key={s}>
-										{slots[s]}
-										{active && (
-											<small>
-												{time >= ['09:00', '15:00', '19:30'][i] ? 'Jetzt' : 'Als Nächstes'}
-											</small>
-										)}
-									</th>
-								);
-							})}
+							{columns.map((slot, i) => (
+								<th key={slot} className={slot === activeSlot ? 'active-slot' : undefined}>
+									{slots[slot]}
+									{slot === activeSlot && (
+										<small>
+											{time >= ['09:00', '15:00', '19:30'][i] ? 'Jetzt' : 'Als Nächstes'}
+										</small>
+									)}
+								</th>
+							))}
 						</tr>
 					</thead>
 					<tbody>
@@ -278,7 +274,7 @@ function Schedule() {
 											))
 										: '–';
 									return (
-										<td key={slot}>
+										<td key={slot} className={slot === activeSlot ? 'active-slot' : undefined}>
 											{editing ? (
 												<button
 													aria-label={l + ' ' + slots[slot]}

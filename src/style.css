@@ -100,6 +100,15 @@ thead th {
 	background: #163743;
 	color: white;
 }
+thead .active-slot {
+	background: #096661;
+}
+td.active-slot {
+	background: #eaf7f5;
+	box-shadow:
+		inset 2px 0 #83c9bf,
+		inset -2px 0 #83c9bf;
+}
 thead small {
 	color: #8df7cd;
 }
