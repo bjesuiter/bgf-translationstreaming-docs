@@ -1,3 +1,4 @@
+import { PlanSelect } from './components/PlanSelect';
 import { useEffect, useState } from 'react';
 
 // Apply a saved override before the first paint. CSS follows the OS by default.
@@ -26,15 +27,12 @@ export function ThemeSelect() {
 	}
 
 	return (
-		<select
+		<PlanSelect
 			className="theme-select"
-			aria-label="Farbschema"
+			label="Farbschema"
 			value={theme}
-			onChange={(e) => changeTheme(e.target.value)}
-		>
-			<option value="system">System</option>
-			<option value="light">Hell</option>
-			<option value="dark">Dunkel</option>
-		</select>
+			labels={{ system: 'System', light: 'Hell', dark: 'Dunkel' }}
+			onChange={changeTheme}
+		/>
 	);
 }

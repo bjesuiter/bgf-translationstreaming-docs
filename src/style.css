@@ -1,3 +1,15 @@
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source('./components');
+@import 'shadcn/tailwind.css';
+
+@theme inline {
+	--color-popover: var(--surface);
+	--color-popover-foreground: var(--text);
+	--color-muted-foreground: var(--muted);
+	--color-border: var(--border);
+}
+
 :root {
 	color-scheme: light dark;
 	--text: light-dark(#152f39, #e6f0f3);
@@ -32,7 +44,7 @@ h1 {
 	font-size: clamp(2rem, 6vw, 4rem);
 	letter-spacing: -0.05em;
 }
-span,
+h1 span,
 a {
 	color: var(--accent);
 }
@@ -41,8 +53,7 @@ nav {
 }
 button,
 input,
-textarea,
-select {
+textarea {
 	font: inherit;
 	border: 1px solid var(--border);
 	border-radius: 8px;

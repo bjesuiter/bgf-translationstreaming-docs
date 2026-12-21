@@ -5,6 +5,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME });
 try {
 	const page = await browser.newPage({
 		colorScheme: 'light',
+		hasTouch: true,
 		viewport: { width: 300, height: 640 },
 	});
 	page.setDefaultTimeout(5000);
@@ -30,18 +31,28 @@ try {
 	};
 
 	await page.goto('http://localhost:5127/', { waitUntil: 'networkidle' });
-	assert.equal(await theme.inputValue(), 'system');
+	assert.equal(await theme.innerText(), 'System');
 	const light = await background();
 	await page.emulateMedia({ colorScheme: 'dark' });
 	const dark = await background();
 	assert.notEqual(light, dark);
-	await theme.selectOption('light');
+	await theme.tap();
+	const list = page.getByRole('listbox');
+	await list.waitFor();
+	const bounds = await list.boundingBox();
+	assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 300);
+	await page.getByRole('option', { name: 'Hell' }).tap();
 	assert.equal(await background(), light);
 	await page.reload({ waitUntil: 'networkidle' });
-	assert.equal(await theme.inputValue(), 'light');
+	assert.equal(await theme.innerText(), 'Hell');
 	assert.equal(await background(), light);
 	await page.emulateMedia({ colorScheme: 'light' });
-	await theme.selectOption('dark');
+	await theme.press('Enter');
+	await list.waitFor();
+	await page.locator('[role=option]:focus').waitFor();
+	await page.keyboard.press('End');
+	await page.locator('[data-highlighted]').filter({ hasText: 'Dunkel' }).waitFor();
+	await page.keyboard.press('Enter');
 	assert.equal(await background(), dark);
 	for (const width of [300, 320, 375, 414, 600, 768, 1024, 1440]) await checkWidth(width);
 	await checkWidth(300);
@@ -49,10 +60,11 @@ try {
 	await page.getByRole('dialog').waitFor();
 	await checkWidth(300);
 	await page.keyboard.press('Escape');
-	await theme.selectOption('system');
+	await theme.click();
+	await page.getByRole('option', { name: 'System' }).click();
 	assert.equal(await background(), light);
 	await page.goto('http://localhost:5127/2025', { waitUntil: 'networkidle' });
-	assert.equal(await theme.inputValue(), 'system');
+	assert.equal(await theme.innerText(), 'System');
 	await checkWidth(300);
 	assert.deepEqual(errors, []);
 	console.log('Farbschema und Layout OK');

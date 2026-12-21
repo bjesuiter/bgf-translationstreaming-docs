@@ -46,14 +46,12 @@ nav {
 }
 button,
 input,
-textarea,
-select {
+textarea {
 	padding: 9px 10px;
 	min-width: 0;
 	max-width: 100%;
 }
 button,
-select,
 input:not([type='checkbox']) {
 	min-height: 44px;
 }

@@ -1,3 +1,4 @@
+import { PlanSelect } from '../components/PlanSelect';
 import { ThemeSelect } from '../ThemeSelect';
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
@@ -51,6 +52,7 @@ function Schedule() {
 		day && plan.dates.includes(day) ? day : plan.dates.includes(today) ? today : plan.dates[0];
 	const time = clock.slice(11, 16);
 	const [pin, setPin] = useState('');
+	const editDialog = useRef<HTMLDialogElement>(null);
 	const pinDialog = useRef<HTMLDialogElement>(null);
 	const login = useMutation({ mutationFn: () => unlock({ data: pin }) });
 	function lock() {
@@ -308,6 +310,7 @@ function Schedule() {
 			{action && (
 				<dialog
 					ref={(el) => {
+						editDialog.current = el;
 						if (el && !el.open) el.showModal();
 					}}
 					onCancel={() => setEdit(undefined)}
@@ -334,19 +337,13 @@ function Schedule() {
 									}
 									return (
 										<fieldset key={i}>
-											<select
-												aria-label="Übertragungsweg"
+											<PlanSelect
+												label="Übertragungsweg"
+												labels={labels}
 												value={item.location}
-												onChange={(e) =>
-													update({ ...item, location: e.target.value as Item['location'] })
-												}
-											>
-												{Object.entries(labels).map(([v, label]) => (
-													<option key={v} value={v}>
-														{label}
-													</option>
-												))}
-											</select>
+												container={editDialog}
+												onChange={(location) => update({ ...item, location })}
+											/>
 											<textarea
 												placeholder="Uhrzeit oder Hinweis"
 												maxLength={500}
