@@ -14,6 +14,14 @@ try {
 		if (message.type() === 'error') errors.push(message.text());
 	});
 	const theme = page.getByRole('combobox', { name: 'Farbschema' });
+	async function chooseTheme(name) {
+		await theme.click();
+		const options = page.getByRole('option');
+		await options.first().waitFor();
+		assert.equal(await options.locator('svg').count(), 3);
+		await page.getByRole('option', { name, exact: true }).click();
+		assert.equal(await theme.innerText(), name);
+	}
 	const background = () =>
 		page.locator('body').evaluate((el) => getComputedStyle(el).backgroundColor);
 	const checkWidth = async (width) => {
@@ -30,18 +38,18 @@ try {
 	};
 
 	await page.goto('http://localhost:5127/', { waitUntil: 'networkidle' });
-	assert.equal(await theme.inputValue(), 'system');
+	assert.equal(await theme.innerText(), 'System');
 	const light = await background();
 	await page.emulateMedia({ colorScheme: 'dark' });
 	const dark = await background();
 	assert.notEqual(light, dark);
-	await theme.selectOption('light');
+	await chooseTheme('Hell');
 	assert.equal(await background(), light);
 	await page.reload({ waitUntil: 'networkidle' });
-	assert.equal(await theme.inputValue(), 'light');
+	assert.equal(await theme.innerText(), 'Hell');
 	assert.equal(await background(), light);
 	await page.emulateMedia({ colorScheme: 'light' });
-	await theme.selectOption('dark');
+	await chooseTheme('Dunkel');
 	assert.equal(await background(), dark);
 	for (const width of [300, 320, 375, 414, 600, 768, 1024, 1440]) await checkWidth(width);
 	await checkWidth(300);
@@ -49,10 +57,10 @@ try {
 	await page.getByRole('dialog').waitFor();
 	await checkWidth(300);
 	await page.keyboard.press('Escape');
-	await theme.selectOption('system');
+	await chooseTheme('System');
 	assert.equal(await background(), light);
 	await page.goto('http://localhost:5127/2025', { waitUntil: 'networkidle' });
-	assert.equal(await theme.inputValue(), 'system');
+	assert.equal(await theme.innerText(), 'System');
 	await checkWidth(300);
 	assert.deepEqual(errors, []);
 	console.log('Farbschema und Layout OK');

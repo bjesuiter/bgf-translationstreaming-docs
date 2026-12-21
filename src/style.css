@@ -163,3 +163,41 @@ fieldset {
 	font-size: 0.72rem;
 	font-weight: 600;
 }
+.theme-select,
+.theme-option {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.theme-select span,
+.theme-option span {
+	color: inherit;
+}
+.theme-select svg {
+	display: block;
+}
+.theme-menu {
+	padding: 4px;
+	min-width: 154px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	box-shadow: 0 6px 20px #0002;
+}
+.theme-option {
+	min-height: 44px;
+	padding: 0 10px;
+	border-radius: 8px;
+	cursor: pointer;
+}
+.theme-option[data-selected] {
+	color: var(--accent);
+	font-weight: 600;
+}
+.theme-option[data-highlighted] {
+	background: var(--active-bg);
+	outline: 1px solid var(--active-edge);
+}
+.theme-check {
+	margin-left: auto;
+}
