@@ -186,3 +186,47 @@ footer {
 		padding: 8px;
 	}
 }
+.edit-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: #096661;
+}
+.unlock {
+	width: min(380px, 94vw);
+}
+.unlock h2 {
+	margin: 0;
+	font-size: 1.25rem;
+}
+.unlock input {
+	display: block;
+	width: 100%;
+	margin-top: 6px;
+	letter-spacing: 0.4em;
+}
+.unlock footer {
+	margin-bottom: 0;
+}
+.unlock button[type='submit'] {
+	background: #096661;
+	color: white;
+}
+.plan-2026 .aula-to-igr {
+	background: #164b69;
+	color: white;
+	font-weight: 650;
+}
+.plan-2026 .aula-to-igr small {
+	color: #d7edfa;
+}
+.plan-2026 .igr-to-aula {
+	background: #fff0d9;
+	color: #714618;
+	border-left: 3px solid #d5a362;
+}
+.plan-2026 .special {
+	color: inherit;
+	font-size: 0.72rem;
+	font-weight: 600;
+}

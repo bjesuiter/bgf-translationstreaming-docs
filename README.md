@@ -8,7 +8,7 @@ TanStack Start, React Query, Cloudflare Workers und D1 über Drizzle.
 2. In der ignorierten Datei `.dev.vars` die gemeinsame vierstellige PIN als `EDITOR_PIN` setzen. Ohne Eintrag sind Änderungen gesperrt.
 3. `bun run dev` starten. Nach Codewechsel neu starten.
 
-Unter /admin mit der PIN freischalten. Die PIN bleibt im Arbeitsspeicher der Seite und wird bei jedem Speichern serverseitig geprüft. Sperren oder Neuladen beendet die Freigabe. Nach fünf Fehlversuchen pro IP gilt eine Sperre bis fünf Minuten nach dem ersten Versuch. Erfolgreiche Prüfungen setzen den Zähler zurück. Die Historie zeigt für neue Änderungen den Namen „Redaktion“.
+Im aktuellen Streamplan „Bearbeitung entsperren“ wählen und die PIN eingeben. Auch /admin öffnet die gesperrte Ansicht. Die PIN bleibt im Arbeitsspeicher der Seite und wird bei jedem Speichern serverseitig geprüft. Sperren oder Neuladen beendet die Freigabe. Nach fünf Fehlversuchen pro IP gilt eine Sperre bis fünf Minuten nach dem ersten Versuch. Erfolgreiche Prüfungen setzen den Zähler zurück. Die Historie zeigt für neue Änderungen den Namen „Redaktion“.
 
 Die höchste Jahreszahl erscheint unter /. Ältere Jahre bleiben über /2025 oder /streamplan-2025 abrufbar. Beim Kopieren werden auch Hinweise übernommen. Alle Hinweise sind öffentlich. Für jeden Speichervorgang legt D1 eine Version mit Bearbeiter an. Rückgängig stellt die vorherige Version als neue Version her. Bei Konflikten den eigenen Entwurf sichern und neu laden.
 

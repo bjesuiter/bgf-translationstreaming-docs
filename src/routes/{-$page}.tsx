@@ -1,9 +1,9 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import { queryOptions, useSuspenseQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
-import { change, labels, slots, type Item, type Slot } from '../model';
+import { change, labels as legacyLabels, slots, type Item, type Slot } from '../model';
 const fetchPlan = createServerFn()
 	.validator(z.number().int().optional())
 	.handler(async ({ data }) => (await import('../data.server')).read(data));
@@ -50,7 +50,14 @@ function Schedule() {
 		day && plan.dates.includes(day) ? day : plan.dates.includes(today) ? today : plan.dates[0];
 	const time = clock.slice(11, 16);
 	const [pin, setPin] = useState('');
+	const pinDialog = useRef<HTMLDialogElement>(null);
 	const login = useMutation({ mutationFn: () => unlock({ data: pin }) });
+	function lock() {
+		setPin('');
+		login.reset();
+		setEdit(undefined);
+		pinDialog.current?.close();
+	}
 	const [edit, setEdit] = useState<{ action: Action; year: number; revision: number }>();
 	const action = edit?.action;
 	const client = useQueryClient();
@@ -72,14 +79,45 @@ function Schedule() {
 	function patch(action: Action) {
 		if (edit) setEdit({ ...edit, action });
 	}
-	const admin = page === 'admin';
-	const editing = admin && !!login.data?.editor;
+	const editing = !!login.data?.editor;
+	const labels =
+		year === 2026
+			? {
+					'aula-to-igr': 'Aula zu IGR',
+					'igr-to-aula': 'IGR zu Aula',
+					'igr-to-igr': 'IGR zu IGR',
+					'aula-default': legacyLabels['aula-default'],
+					none: legacyLabels.none,
+				}
+			: legacyLabels;
 	const columns = Object.keys(slots) as Slot[];
 	return (
 		<main>
 			<header>
 				<b>BGF / ÜBERSETZUNG</b>
-				<a href={admin ? '/' : '/admin'}>{admin ? 'Öffentliche Ansicht' : 'Bearbeiten'}</a>
+				{year === years[0] && (
+					<button
+						className="edit-toggle"
+						aria-pressed={editing}
+						aria-haspopup={editing ? undefined : 'dialog'}
+						onClick={() => (editing ? lock() : pinDialog.current?.showModal())}
+					>
+						<svg
+							width="18"
+							height="18"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							strokeWidth="2"
+							strokeLinecap="round"
+							aria-hidden="true"
+						>
+							<rect x="4" y="10" width="16" height="11" rx="2" />
+							<path d={editing ? 'M8 10V7a4 4 0 0 1 8 0' : 'M8 10V7a4 4 0 0 1 8 0v3'} />
+						</svg>
+						{editing ? 'Bearbeitung sperren' : 'Bearbeitung entsperren'}
+					</button>
+				)}
 			</header>
 			<h1>
 				Streamplan <span>{year}</span>
@@ -92,46 +130,48 @@ function Schedule() {
 				))}{' '}
 				· Stand {revision}
 			</nav>
-			{admin && !editing && (
-				<section>
-					<form
-						onSubmit={(e) => {
-							e.preventDefault();
-							login.mutate();
-						}}
-					>
-						<label>
-							Vierstellige PIN{' '}
-							<input
-								type="password"
-								inputMode="numeric"
-								autoComplete="off"
-								maxLength={4}
-								pattern="[0-9]{4}"
-								required
-								disabled={login.isPending}
-								value={pin}
-								onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
-							/>
-						</label>
-						<button disabled={login.isPending || pin.length !== 4}>Freischalten</button>
-						{login.data?.error && <p role="alert">{login.data.error}</p>}
-						{login.error && <p role="alert">Anmeldung fehlgeschlagen. Bitte erneut versuchen.</p>}
-					</form>
-				</section>
-			)}
+			<dialog className="unlock" ref={pinDialog} aria-labelledby="unlock-title" onCancel={lock}>
+				<h2 id="unlock-title">Bearbeitung entsperren</h2>
+				<form
+					onSubmit={(e) => {
+						e.preventDefault();
+						login.mutate(undefined, {
+							onSuccess(result) {
+								if (result.editor) pinDialog.current?.close();
+								else setPin('');
+							},
+						});
+					}}
+				>
+					<label>
+						Vierstellige PIN{' '}
+						<input
+							type="password"
+							inputMode="numeric"
+							autoComplete="off"
+							maxLength={4}
+							pattern="[0-9]{4}"
+							required
+							readOnly={login.isPending}
+							value={editing ? '' : pin}
+							onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
+						/>
+					</label>
+
+					{login.data?.error && <p role="alert">{login.data.error}</p>}
+					{login.error && <p role="alert">Anmeldung fehlgeschlagen. Bitte erneut versuchen.</p>}
+					<footer>
+						<button type="button" onClick={lock}>
+							Abbrechen
+						</button>
+						<button type="submit" disabled={login.isPending || pin.length !== 4}>
+							{login.isPending ? 'Prüfe …' : 'Entsperren'}
+						</button>
+					</footer>
+				</form>
+			</dialog>
 			{editing && (
 				<section>
-					<b>{login.data?.editor}</b>
-					<button
-						onClick={() => {
-							setPin('');
-							login.reset();
-							setEdit(undefined);
-						}}
-					>
-						Sperren
-					</button>
 					<button
 						onClick={() =>
 							open({
@@ -178,7 +218,7 @@ function Schedule() {
 				))}
 			</nav>
 			<div className="scroll">
-				<table>
+				<table className={year === 2026 ? 'plan-2026' : undefined}>
 					<thead>
 						<tr>
 							<th>Sprache</th>
@@ -229,6 +269,9 @@ function Schedule() {
 									const content = items.length
 										? items.map((item, i) => (
 												<div key={i} className={item.location}>
+													{year === 2026 && item.location === 'igr-to-aula' && (
+														<small className="special">Sondermodus</small>
+													)}
 													{labels[item.location]}
 													{item.note && <small>{item.note}</small>}
 												</div>
@@ -317,7 +360,13 @@ function Schedule() {
 									type="button"
 									disabled={action.items.length >= 12}
 									onClick={() =>
-										patch({ ...action, items: [...action.items, { location: 'igr-to-igr' }] })
+										patch({
+											...action,
+											items: [
+												...action.items,
+												{ location: year === 2026 ? 'aula-to-igr' : 'igr-to-igr' },
+											],
+										})
 									}
 								>
 									+ Eintrag
